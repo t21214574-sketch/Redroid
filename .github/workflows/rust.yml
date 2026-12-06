@@ -21,6 +21,9 @@ concurrency:
   group: rust-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
@@ -31,12 +34,19 @@ jobs:
   linux:
     name: linux (fmt, clippy, test)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@1.100.1
-        with:
-          components: rustfmt, clippy
+      # Plain rustup instead of a third-party action: the toolchain version is a
+      # data point in rust-toolchain.toml, and pinning it through an action tag
+      # couples CI to whichever refs that action happens to publish.
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+          rustup default 1.100.1
+          rustup show active-toolchain
+          cargo --version && rustc --version
 
       - uses: Swatinem/rust-cache@v2
 
@@ -56,12 +66,16 @@ jobs:
   windows:
     name: windows (cfg(not(unix)) build)
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: dtolnay/rust-toolchain@1.100.1
-        with:
-          components: rustfmt, clippy
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+          rustup default 1.100.1
+          rustup show active-toolchain
+          cargo --version && rustc --version
 
       - uses: Swatinem/rust-cache@v2
 

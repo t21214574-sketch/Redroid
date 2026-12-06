@@ -1,4 +1,4 @@
-name: go
+﻿name: go
 
 on:
   push:
@@ -10,6 +10,9 @@ on:
       - "go/**"
       - ".github/workflows/go.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: go-${{ github.ref }}
@@ -25,9 +28,9 @@ jobs:
       run:
         working-directory: go/control-plane
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           # Pinned to the 1.27 line: go.mod requires >= 1.26 (a dependency sets that
           # floor), and the patch release used locally is 1.27.4.
@@ -42,3 +45,4 @@ jobs:
 
       - name: go test -race
         run: go test -race ./...
+

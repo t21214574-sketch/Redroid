@@ -1,4 +1,4 @@
-name: panel
+﻿name: panel
 
 on:
   push:
@@ -10,6 +10,9 @@ on:
       - "web/panel/**"
       - ".github/workflows/panel.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: panel-${{ github.ref }}
@@ -23,9 +26,9 @@ jobs:
       run:
         working-directory: web/panel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -42,9 +45,10 @@ jobs:
         run: npm run build
 
       - name: upload bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: panel-dist
           path: web/panel/dist
           if-no-files-found: error
           retention-days: 7
+
