@@ -1,0 +1,72 @@
+name: rust
+
+on:
+  push:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/rust.yml"
+  pull_request:
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/rust.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # The unix listener (SO_PEERCRED, socket file mode, stale-socket handling) is
+  # cfg(unix): this is the only job that compiles and exercises it.
+  linux:
+    name: linux (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: cargo fmt
+        run: cargo fmt --all -- --check
+
+      # `clippy::todo` is allowed because the device-agent* crates are frozen
+      # contracts whose bodies land in the next increment; everything else is denied.
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings -A clippy::todo
+
+      - name: cargo test
+        run: cargo test --workspace --all-targets
+
+  # The cfg(not(unix)) side: the Windows stub must keep compiling and the
+  # platform-independent tests must keep passing there.
+  windows:
+    name: windows (cfg(not(unix)) build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings -A clippy::todo
+
+      - name: cargo test
+        run: cargo test --workspace --all-targets

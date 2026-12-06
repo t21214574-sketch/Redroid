@@ -1,0 +1,11 @@
+# Generated artefacts: the panel bundle is rebuilt by scripts/build-panel.ps1,
+# node_modules never belongs in the repository, and Go build output stays out.
+/target
+/crates/*/target
+/web/panel/node_modules/
+/web/panel/dist/
+/logs/
+
+# The embedded panel bundle (go/control-plane/internal/webui/dist) is committed on
+# purpose: `go:embed` needs it at compile time, so a fresh clone can build a working
+# binary without running Node first. scripts/build-panel.ps1 regenerates it.

@@ -1,0 +1,25 @@
+[package]
+name = "device-agent-connector"
+version = "0.1.0"
+description = "Client adapter: implements the ADB multiplexer's DeviceAgent over the device-agent wire protocol"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "device_agent_connector"
+path = "src/lib.rs"
+
+[dependencies]
+adb-multiplexer = { path = "../adb-multiplexer" }
+device-agent-proto = { path = "../device-agent-proto" }
+tokio.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }

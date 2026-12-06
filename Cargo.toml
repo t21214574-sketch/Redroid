@@ -1,0 +1,50 @@
+# Workspace root of the Redroid farm platform.
+#
+# Layer -> language mapping is fixed by the architecture:
+#   crates/*  Rust   - compute fabric (1), device runtime (2), stealth (5)
+#   go/*      Go     - automation engine (3), control plane (4)
+#   py/*      Python - MCP server (3)
+#   web/*     React  - panel (4)
+#
+# Only layer-2 crates exist so far; the workspace is created now so that
+# dependency versions and lints are decided once, not per crate.
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/adb-multiplexer",
+    "crates/device-agent",
+    "crates/device-agent-connector",
+    "crates/device-agent-proto",
+]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.81"
+license = "proprietary"
+publish = false
+
+[workspace.dependencies]
+tokio = { version = "1.40", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+bytes = "1.7"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_yaml = "0.9"
+uuid = { version = "1.10", features = ["v4", "serde"] }
+postcard = { version = "1.0", features = ["use-std"] }
+tempfile = "3.12"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+# Flip to "deny" once the public surface freezes (step 3 of the module protocol).
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+# Contract-stage `todo!()` seams; flip to "deny" when implementation lands.
+todo = "warn"

@@ -1,0 +1,36 @@
+[package]
+name = "adb-multiplexer"
+version = "0.1.0"
+description = "Single-host ADB multiplexer for Redroid namespace containers (Device Runtime, layer 2)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "adb_multiplexer"
+path = "src/lib.rs"
+
+[features]
+default = []
+# Integration tests that shell out to a real `adb` binary. Off by default so CI
+# never depends on the Android platform tools being installed.
+e2e-adb = []
+
+[dependencies]
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+uuid.workspace = true
+tokio = { workspace = true, features = ["full", "test-util"] }

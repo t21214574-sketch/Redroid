@@ -1,0 +1,20 @@
+# Line endings: the repository is developed on Windows and tested on Linux.
+#
+# Shell scripts and Rust/Go sources must stay LF, otherwise `wsl-gate.sh` fails with
+# "bad interpreter: /bin/bash^M" the moment a Windows checkout touches them. Binary
+# artefacts are listed explicitly so git never tries to normalise them.
+
+* text=auto
+
+*.sh   text eol=lf
+*.rs   text eol=lf
+*.go   text eol=lf
+*.toml text eol=lf
+*.yml  text eol=lf
+*.json text eol=lf
+
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.vdx  binary
+*.vhdx binary

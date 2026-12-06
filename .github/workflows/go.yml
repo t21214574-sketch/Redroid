@@ -1,0 +1,44 @@
+name: go
+
+on:
+  push:
+    paths:
+      - "go/**"
+      - ".github/workflows/go.yml"
+  pull_request:
+    paths:
+      - "go/**"
+      - ".github/workflows/go.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: go-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Linux, because this is where `-race` works: the detector needs cgo, which the
+  # Windows development host does not have.
+  control-plane:
+    name: control-plane (vet, race tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go/control-plane
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          # Pinned to the 1.27 line: go.mod requires >= 1.26 (a dependency sets that
+          # floor), and the patch release used locally is 1.27.4.
+          go-version: "1.27.x"
+          cache-dependency-path: go/control-plane/go.sum
+
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test -race
+        run: go test -race ./...

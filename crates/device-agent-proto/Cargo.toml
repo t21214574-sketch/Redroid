@@ -1,0 +1,21 @@
+[package]
+name = "device-agent-proto"
+version = "0.1.0"
+description = "Wire protocol between the ADB multiplexer and the in-container device agent (layer 2)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "device_agent_proto"
+path = "src/lib.rs"
+
+[dependencies]
+bytes.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+postcard.workspace = true

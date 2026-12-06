@@ -1,0 +1,5 @@
+[toolchain]
+# Pinned on purpose: a green CI run must mean the same compiler as the one the
+# developers use. Bumping this is a deliberate commit, not a side effect of a build.
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,50 @@
+name: panel
+
+on:
+  push:
+    paths:
+      - "web/panel/**"
+      - ".github/workflows/panel.yml"
+  pull_request:
+    paths:
+      - "web/panel/**"
+      - ".github/workflows/panel.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: panel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: panel (typecheck, bundle)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web/panel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/panel/package-lock.json
+
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+
+      # `npm run build` is `tsc --noEmit && vite build`. On the Windows development
+      # host Vite cannot start its esbuild service (the sandbox blocks the child
+      # process), which is why scripts/build-panel.ps1 exists there; on CI the
+      # canonical command runs unchanged.
+      - name: build
+        run: npm run build
+
+      - name: upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel-dist
+          path: web/panel/dist
+          if-no-files-found: error
+          retention-days: 7
