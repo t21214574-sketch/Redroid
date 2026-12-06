@@ -9,7 +9,7 @@
 
 | каталог | слой | стек | состояние |
 |---|---|---|---|
-| [`crates/adb-multiplexer`](crates/adb-multiplexer/README.md) | L2 — ADB-мультиплексор | Rust | готов, 115 тестов на Linux / 111 на Windows |
+| [`crates/adb-multiplexer`](crates/adb-multiplexer/README.md) | L2 — ADB-мультиплексор | Rust | готов, 117 тестов на Linux / 113 на Windows |
 | [`crates/device-agent-proto`](crates/device-agent-proto) | L2 — протокол агента | Rust | готов, 7 тестов |
 | [`crates/device-agent`](crates/device-agent) | L2 — агент в контейнере | Rust | контракт (реализация — следующий инкремент) |
 | [`crates/device-agent-connector`](crates/device-agent-connector) | L2 — клиент агента | Rust | контракт (реализация — следующий инкремент) |

@@ -94,9 +94,11 @@ device advertises no compression features, so a conforming host never asks.
 Reply shape is chosen per request from the request id, so one daemon serves old
 and new `platform-tools` at the same time.
 
-Coverage: the codec has golden-byte tests for both dialects and the reducer has
-stream tests for stat/list/recv/send/refusals. The e2e test drives `shell`; a
-`sync` e2e needs a fake agent with a real filesystem and is the next test to add.
+Coverage: the codec has golden-byte tests for both dialects, the reducer has stream
+tests for stat/list/recv/send/refusals, and `tests/sync_e2e.rs` drives the whole
+path over a socket against a fake agent backed by a real directory — stat, list,
+pull (recv), push (send, including the file landing on disk), plus a missing file,
+a path outside the policy and a directory that vanishes between requests.
 
 ## Linux verification (WSL2)
 
@@ -113,9 +115,13 @@ and `cargo test --workspace --all-targets`, and writes `logs/wsl-gate-<timestamp
 inside the repository so the result survives a closed console.
 
 Last run (WSL2, kernel 6.18, rustc 1.100.1): `fmt` 0, `clippy` 0 (the only warnings
-are `todo` in the deferred `device-agent*` crates), 115 tests passed — including four
+are `todo` in the deferred `device-agent*` crates), 117 tests passed — including four
 unix-socket tests: handshake + shell over a unix socket, stale-socket replacement,
 refusal to steal a live socket, refusal to delete a regular file.
+
+`scripts/wsl-stress.sh` runs one test target N times in a row; it exists because a
+single green run does not prove a socket test is stable. The sync e2e has been run
+20 times consecutively without a failure.
 
 ## Build on this host (workaround, not part of the product)
 
